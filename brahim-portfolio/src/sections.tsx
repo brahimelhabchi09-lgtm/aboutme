@@ -126,7 +126,7 @@ export function About() {
 
 export function Stack() {
   return (
-    <section id="stack" className="bg-pine py-28">
+    <section id="stack" className="bg-black py-28">
       <div className="mx-auto max-w-6xl px-5">
         <h2 data-fade className="big mb-14 text-[16vw] text-volt md:text-9xl">Stack</h2>
         <div className="divide-y divide-mist/20">
