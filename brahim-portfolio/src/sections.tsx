@@ -210,38 +210,18 @@ export function Repos() {
 }
 
 export function Contact() {
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
-  const endpoint = import.meta.env.VITE_FORM_ENDPOINT as string | undefined
-  const mode = endpoint ? 'endpoint' : me.email ? 'formsubmit' : 'none'
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
+  const [opened, setOpened] = useState(false)
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget; const f = new FormData(form)
     if (f.get('_honey')) return
-    setState('sending')
-    try {
-      if (mode === 'endpoint') {
-        const r = await fetch(endpoint!, { method: 'POST', body: f, headers: { Accept: 'application/json' } })
-        setState(r.ok ? 'sent' : 'error')
-      } else {
-        // FormSubmit: free, no account or API key. The first message asks the owner to confirm the email once.
-        const r = await fetch(`https://formsubmit.co/ajax/${me.email}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            name: f.get('name'),
-            email: f.get('email'),
-            message: f.get('message'),
-            _replyto: f.get('email'),
-            _subject: `Portfolio message from ${f.get('name')}`,
-            _template: 'table',
-            _captcha: 'false',
-            _autoresponse: `Hi ${f.get('name')},\n\nThank you for contacting me through my portfolio. I received your message and will reply as soon as possible.\n\nBrahim El Habchi`,
-          }),
-        })
-        const j = (await r.json()) as { success?: string | boolean }
-        setState(r.ok && (j.success === true || j.success === 'true') ? 'sent' : 'error')
-      }
-      form.reset()
-    } catch { setState('error') }
+    const name = String(f.get('name') ?? '')
+    const email = String(f.get('email') ?? '')
+    const message = String(f.get('message') ?? '')
+    const subject = encodeURIComponent(`Portfolio message from ${name}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+    window.location.href = `mailto:${me.email}?subject=${subject}&body=${body}`
+    setOpened(true)
   }
   const field = 'w-full border-2 border-ink bg-transparent p-3 text-ink placeholder:text-ink/50 focus:bg-white/30'
   return (
@@ -254,18 +234,17 @@ export function Contact() {
             {me.linkedin && <a className="block underline" href={me.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>}
             {me.email && <a className="block underline" href={`mailto:${me.email}`}>{me.email}</a>}
           </div>
-          {mode === 'none' ? (
-            <p className="border-2 border-ink p-6 text-lg font-bold">The contact form is not connected yet. For now, reach me through my GitHub profile.</p>
+          {!me.email ? (
+            <p className="border-2 border-ink p-6 text-lg font-bold">No email address is configured. For now, reach me through my GitHub profile.</p>
           ) : (
             <form onSubmit={submit} className="space-y-3">
               <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
               <input required name="name" placeholder="Name" aria-label="Name" className={field} />
               <input required type="email" name="email" placeholder="Your email" aria-label="Your email" className={field} />
               <textarea required name="message" rows={4} placeholder="Message" aria-label="Message" className={field} />
-              <button disabled={state === 'sending'} className="bg-ink px-8 py-3 font-bold uppercase text-volt">{state === 'sending' ? 'Sending…' : 'Send'}</button>
+              <button className="bg-ink px-8 py-3 font-bold uppercase text-volt">Open email app</button>
               <p role="status" className="min-h-6 font-bold">
-                {state === 'sent' && 'Message sent. Thank you!'}
-                {state === 'error' && 'Could not send your message. Please try again or contact me on GitHub.'}
+                {opened && 'Review and send the message in your email app.'}
               </p>
             </form>
           )}
