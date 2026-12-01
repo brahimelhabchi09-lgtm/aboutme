@@ -1,7 +1,7 @@
 // Only real information. Anything not verified stays marked as such.
 export const me = {
   name: 'Brahim El Habchi', location: 'Morocco', education: 'YouCode',
-  email: '',      // add your email to enable the mailto fallback
+  email: 'brahimelhabchi09@gmail.com',      // recipient for contact form messages
   github: 'https://github.com/brahimelhabchi09-lgtm',
   linkedin: '',   // add your LinkedIn URL
 }
@@ -25,7 +25,14 @@ export const repos: Repo[] = [
     results: ['Test accuracy 75.50%', 'Macro F1 0.7541', 'ROC-AUC (OVR) 0.9139'],
     note: 'Educational use only. The dataset is synthetic and predictions are not diagnoses.',
   },
-  { n: '02', title: 'Tumor Diagnosis', tag: 'AI / Diagnostic research', verified: false, url: 'https://github.com/brahimelhabchi09-lgtm/Diagnostic-des-tumeurs', summary: 'Tumor Diagnosis Project.', tech: [], features: [] },
+  {
+    n: '02', title: 'Brain Tumor Diagnosis', tag: 'AI / Diagnostic research', verified: true,
+    url: 'https://github.com/brahimelhabchi09-lgtm/Diagnostic-des-tumeurs',
+    summary: 'MRI brain scan classification (glioma, meningioma, pituitary, no tumor) with TensorFlow/Keras. The README documents the data preparation pipeline.',
+    tech: ['Python 3.11', 'TensorFlow / Keras', 'Docker Compose', 'uv', 'unittest'],
+    features: ['Loads and validates images, and logs corrupted files to a CSV report', 'Explores class balance with count plots and sample grids', 'Stratified 70% / 15% / 15% train, validation and test split (random_state 42)', 'Keeps all images of the same patient in one split when patient IDs exist', 'Runs as a batch pipeline in Docker Compose, with unit tests'],
+    note: 'No model results are listed in the README yet.',
+  },
   { n: '03', title: 'BrainScan AI', tag: 'AI / Computer vision', verified: false, url: 'https://github.com/brahimelhabchi09-lgtm/BrainScan_AI', summary: 'BrainScan AI Project.', tech: [], features: [] },
   { n: '04', title: 'Customer Churn Analysis', tag: 'Data science / ML', verified: false, url: 'https://github.com/brahimelhabchi09-lgtm/Analyse-Segmentation-et-Pr-diction-du-Churn-Client', summary: 'Customer churn analysis, segmentation and prediction.', tech: [], features: [] },
 ]
