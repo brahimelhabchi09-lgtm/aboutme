@@ -226,7 +226,16 @@ export function Contact() {
         // FormSubmit: free, no account or API key. The first message asks the owner to confirm the email once.
         const r = await fetch(`https://formsubmit.co/ajax/${me.email}`, {
           method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name: f.get('name'), email: f.get('email'), message: f.get('message'), _subject: `Portfolio message from ${f.get('name')}`, _template: 'table', _captcha: 'false' }),
+          body: JSON.stringify({
+            name: f.get('name'),
+            email: f.get('email'),
+            message: f.get('message'),
+            _replyto: f.get('email'),
+            _subject: `Portfolio message from ${f.get('name')}`,
+            _template: 'table',
+            _captcha: 'false',
+            _autoresponse: `Hi ${f.get('name')},\n\nThank you for contacting me through my portfolio. I received your message and will reply as soon as possible.\n\nBrahim El Habchi`,
+          }),
         })
         const j = (await r.json()) as { success?: string | boolean }
         setState(r.ok && (j.success === true || j.success === 'true') ? 'sent' : 'error')
