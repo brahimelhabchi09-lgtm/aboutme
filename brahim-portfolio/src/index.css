@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #07110b; color: #eef3e8; font-family: 'Space Grotesk', sans-serif; overflow-x: hidden; }
+::selection { background: #d8ff3e; color: #07110b; }
+:focus-visible { outline: 2px solid #d8ff3e; outline-offset: 3px; }
+.big { font-family: Anton, Impact, sans-serif; text-transform: uppercase; line-height: .86; letter-spacing: -.01em; }
+.mask { overflow: hidden; display: block; }
+.marquee { display: flex; width: max-content; animation: slide 28s linear infinite; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes ga { 0%,100%{transform:translate(0)} 20%{transform:translate(-8px,2px)} 40%{transform:translate(6px,-3px)} 60%{transform:translate(-4px,4px)} 80%{transform:translate(5px,0)} }
+.alien-ghost-a { animation: ga 1.6s steps(1) infinite; filter: hue-rotate(120deg) saturate(2); }
+.alien-ghost-b { animation: ga 1.3s steps(1) infinite reverse; filter: hue-rotate(260deg); }
+@media (pointer: fine) { body, a, button { cursor: none; } }
+@media (pointer: coarse) { .cursor { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
