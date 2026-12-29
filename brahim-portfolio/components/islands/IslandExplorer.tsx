@@ -30,7 +30,7 @@ type ExplorerProps = {
 /** Static island grid: phones, tablets, reduced motion and the first server render. */
 function IslandGrid({ selected, onSelect }: Omit<ExplorerProps, "map">) {
   return (
-    <div className="absolute inset-0 overflow-y-auto">
+    <div className="absolute inset-0 overflow-y-auto" data-lenis-prevent>
       <div className="shell grid grid-cols-2 content-start gap-3 pb-28 pt-48 md:gap-4 md:pb-32 md:pt-[276px] lg:grid-cols-4 lg:gap-4 lg:pt-60">
         {projects.map((project, index) => (
           <button
