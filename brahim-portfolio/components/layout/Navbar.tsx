@@ -187,7 +187,7 @@ export default function Navbar() {
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               aria-pressed={isFullscreen}
               title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold"
             >
               <svg
                 aria-hidden="true"
