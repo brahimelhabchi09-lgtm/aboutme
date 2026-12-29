@@ -160,7 +160,7 @@ export default function Navbar() {
               aria-label={isSoundPlaying ? "Pause intro music" : "Play intro music"}
               aria-pressed={isSoundPlaying}
               title={isSoundPlaying ? "Pause intro music" : "Play intro music"}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold"
             >
               <svg
                 aria-hidden="true"
