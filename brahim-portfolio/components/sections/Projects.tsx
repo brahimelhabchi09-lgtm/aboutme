@@ -13,10 +13,12 @@ import SectionBlend from "@/components/ui/SectionBlend";
 function IslandPanel({
   project,
   reduced,
+  mobile,
   onClose,
 }: {
   project: IslandProject;
   reduced: boolean;
+  mobile: boolean;
   onClose: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -42,7 +44,7 @@ function IslandPanel({
       role="dialog"
       aria-label={`Island ${project.n}: ${project.island} — ${project.title}`}
       className="sheet-scroll absolute bottom-0 left-0 right-0 z-30 max-h-[74%] overflow-y-auto rounded-t-3xl border-t border-gold/30 bg-[#06141f]/95 shadow-[0_-20px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl md:bottom-4 md:left-auto md:right-4 md:top-24 md:max-h-none md:w-[430px] md:rounded-3xl md:border"
-      data-lenis-prevent
+      data-lenis-prevent={mobile ? "" : undefined}
     >
       {/* Island art */}
       <div className="relative h-40 w-full overflow-hidden md:h-48 md:rounded-t-3xl">
@@ -241,7 +243,7 @@ export default function Projects() {
     >
       {/* Sea chart */}
       <div className="absolute inset-0">
-        <IslandExplorer map={showMap} selected={selected} onSelect={handleSelect} />
+        <IslandExplorer map={showMap} mobile={narrow} selected={selected} onSelect={handleSelect} />
       </div>
 
       {/* Soft seams: night sea above, sunset rising into the parchment voyage below */}
@@ -317,6 +319,7 @@ export default function Projects() {
           <IslandPanel
             project={projects[selected]}
             reduced={reduced}
+            mobile={narrow}
             onClose={handleClose}
           />
         )}

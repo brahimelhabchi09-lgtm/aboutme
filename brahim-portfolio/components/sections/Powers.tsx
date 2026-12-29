@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { powers, type Power } from "@/lib/data";
-import { useEscape, useFocusTrap, useScrollLock } from "@/lib/hooks";
+import { useEscape, useFocusTrap, useMediaQuery, useScrollLock } from "@/lib/hooks";
 import PowerIcon from "@/components/ui/PowerIcon";
 import { CloseIcon, Sparkle } from "@/components/ui/Icons";
 import SectionBlend from "@/components/ui/SectionBlend";
@@ -16,6 +16,7 @@ function PowerModal({ power, onClose }: { power: Power; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const [stamp, setStamp] = useState(false);
+  const mobile = useMediaQuery("(max-width: 1023px)");
 
   useScrollLock(true);
   useEscape(true, onClose);
@@ -85,7 +86,10 @@ function PowerModal({ power, onClose }: { power: Power; onClose: () => void }) {
           className="power-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/10 to-transparent"
         />
 
-        <div className="sheet-scroll relative overflow-y-auto px-6 pb-7 pt-7 md:px-10 md:pb-9">
+        <div
+          className="sheet-scroll relative overflow-y-auto px-6 pb-7 pt-7 md:px-10 md:pb-9"
+          data-lenis-prevent={mobile ? "" : undefined}
+        >
           <div className="flex items-start justify-between gap-4">
             <p className="eyebrow pt-1" style={{ color: power.color }}>
               {power.fruit} · {power.type}

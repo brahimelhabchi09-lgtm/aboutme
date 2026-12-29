@@ -156,6 +156,7 @@ export default function Navbar() {
             <nav
               aria-label="Mobile"
               className="shell relative flex flex-1 flex-col justify-center gap-0.5 overflow-y-auto py-6"
+              data-lenis-prevent
             >
               {LINKS.map((link, index) => (
                 <motion.button

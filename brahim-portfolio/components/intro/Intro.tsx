@@ -24,9 +24,13 @@ export default function Intro() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [haki, setHaki] = useState(false);
   const [burstKey, setBurstKey] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const [controlError, setControlError] = useState("");
   const reduced = useReducedMotion();
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const uiRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLButtonElement>(null);
@@ -34,6 +38,14 @@ export default function Intro() {
   const introTlRef = useRef<gsap.core.Timeline | null>(null);
   const exitTlRef = useRef<gsap.core.Timeline | null>(null);
   const exitingRef = useRef(false);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(document.fullscreenElement === rootRef.current);
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
 
   // Decide on mount whether the intro should play.
   useEffect(() => {
@@ -127,10 +139,49 @@ export default function Intro() {
   }, [phase]);
 
   const finish = useCallback(() => {
+    audioRef.current?.pause();
     document.documentElement.classList.remove("voyage-lock");
     setPhase("hidden");
     markVoyageReady();
   }, []);
+
+  const toggleFullscreen = async () => {
+    setControlError("");
+    const root = rootRef.current;
+    if (!root) return;
+    if (!document.fullscreenEnabled) {
+      setControlError("Fullscreen is not available in this browser.");
+      return;
+    }
+
+    try {
+      if (document.fullscreenElement === root) await document.exitFullscreen();
+      else await root.requestFullscreen();
+    } catch (error) {
+      setControlError(
+        error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Your browser blocked fullscreen. Please try again."
+          : "Fullscreen could not be changed.",
+      );
+    }
+  };
+
+  const toggleMusic = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setControlError("");
+
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch {
+      setControlError("Intro music could not be played. Please try again.");
+    }
+  };
 
   const exit = useCallback(() => {
     if (exitingRef.current) return;
@@ -183,6 +234,17 @@ export default function Intro() {
       aria-modal="true"
       aria-label="Grand Line introduction"
     >
+      <audio
+        ref={audioRef}
+        src="/sound/brahim.mp3"
+        preload="none"
+        loop
+        aria-hidden="true"
+        onPlay={() => setIsMusicPlaying(true)}
+        onPause={() => setIsMusicPlaying(false)}
+        onError={() => setControlError("Intro music could not be loaded.")}
+      />
+
       {/* Layered anime stage: backdrop, Haki energy, wind and the captain */}
       <div ref={stageRef} className="absolute inset-0">
         <CharacterStage variant="intro" haki={haki} burstKey={burstKey} reduced={reduced} />
@@ -201,15 +263,72 @@ export default function Intro() {
       <div ref={uiRef} className="relative z-10 flex h-full flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between px-5 pt-[calc(5vh+18px)] md:px-10">
-          <p className="intro-eyebrow eyebrow text-foam/70">Grand Line · Log 001</p>
-          <button
-            type="button"
-            onClick={exit}
-            className="intro-eyebrow rounded-full border border-foam/30 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-foam/80 transition-colors hover:border-gold hover:text-gold"
-          >
-            Skip intro
-          </button>
+          <p className="intro-eyebrow eyebrow hidden text-foam/70 sm:block">Grand Line · Log 001</p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={isMusicPlaying ? "Pause intro music" : "Play intro music"}
+              aria-pressed={isMusicPlaying}
+              title={isMusicPlaying ? "Pause intro music" : "Play intro music"}
+              className="intro-eyebrow flex h-9 w-9 items-center justify-center rounded-full border border-foam/30 text-foam/80 transition-colors hover:border-gold hover:text-gold"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 10v4h3l5 4V6l-5 4H4Z" />
+                {isMusicPlaying ? (
+                  <path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a9 9 0 0 1 0 11" />
+                ) : (
+                  <path d="m17 9 5 6m0-6-5 6" />
+                )}
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              className="intro-eyebrow flex h-9 w-9 items-center justify-center rounded-full border border-foam/30 text-foam/80 transition-colors hover:border-gold hover:text-gold"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 9V3h6m12 6V3h-6M3 15v6h6m12-6v6h-6" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={exit}
+              className="intro-eyebrow rounded-full border border-foam/30 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-foam/80 transition-colors hover:border-gold hover:text-gold"
+            >
+              Skip intro
+            </button>
+          </div>
         </div>
+        {controlError && (
+          <p
+            role="alert"
+            className="absolute right-5 top-[calc(5vh+4.5rem)] z-20 max-w-[calc(100vw-2.5rem)] rounded-lg bg-red-950/90 px-3 py-2 text-xs text-red-100 md:right-10"
+          >
+            {controlError}
+          </p>
+        )}
 
         {/* Title block */}
         <div className="shell flex flex-1 items-end pb-[calc(5vh+22px)] md:items-center md:pb-[5vh]">

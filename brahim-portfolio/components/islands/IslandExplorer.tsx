@@ -23,14 +23,18 @@ const ROUTE = "M145 244 C 220 330 280 322 365 378 S 520 296 605 216 S 765 328 83
 type ExplorerProps = {
   /** Map view from 1024px up. Grid view on phones, tablets and with reduced motion. */
   map: boolean;
+  mobile: boolean;
   selected: number | null;
   onSelect: (index: number) => void;
 };
 
 /** Static island grid: phones, tablets, reduced motion and the first server render. */
-function IslandGrid({ selected, onSelect }: Omit<ExplorerProps, "map">) {
+function IslandGrid({ mobile, selected, onSelect }: Omit<ExplorerProps, "map">) {
   return (
-    <div className="absolute inset-0 overflow-y-auto" data-lenis-prevent>
+    <div
+      className="absolute inset-0 overflow-y-auto"
+      data-lenis-prevent={mobile ? "" : undefined}
+    >
       <div className="shell grid grid-cols-2 content-start gap-3 pb-28 pt-48 md:gap-4 md:pb-32 md:pt-[276px] lg:grid-cols-4 lg:gap-4 lg:pt-60">
         {projects.map((project, index) => (
           <button
@@ -91,8 +95,8 @@ function resetParallax(event: PointerEvent<HTMLDivElement>) {
  * paintings, joined by a dotted route. Pointer parallax moves the sea, the
  * route and the islands at three different speeds.
  */
-export default function IslandExplorer({ map, selected, onSelect }: ExplorerProps) {
-  if (!map) return <IslandGrid selected={selected} onSelect={onSelect} />;
+export default function IslandExplorer({ map, mobile, selected, onSelect }: ExplorerProps) {
+  if (!map) return <IslandGrid mobile={mobile} selected={selected} onSelect={onSelect} />;
 
   return (
     <div
