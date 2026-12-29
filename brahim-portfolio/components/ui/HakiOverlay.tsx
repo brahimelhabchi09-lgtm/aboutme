@@ -454,7 +454,7 @@ export default function HakiOverlay({
         </div>
       ) : (
         /* Manga panel reveal */
-        <div className="sheet-scroll relative z-10 h-full overflow-y-auto">
+        <div className="sheet-scroll relative z-10 h-full overflow-y-auto" data-lenis-prevent>
           {!reduced && (
             <div aria-hidden="true" className="haki-flash pointer-events-none absolute inset-0 z-20 bg-white" />
           )}
