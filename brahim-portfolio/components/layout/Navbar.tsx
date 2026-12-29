@@ -27,6 +27,8 @@ const LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
 
@@ -40,6 +42,33 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreen(document.fullscreenElement === document.documentElement);
+    };
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    setFullscreenError("");
+    if (!document.fullscreenEnabled) {
+      setFullscreenError("Fullscreen is not available in this browser.");
+      return;
+    }
+
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (error) {
+      setFullscreenError(
+        error instanceof DOMException && error.name === "NotAllowedError"
+          ? "Your browser blocked fullscreen. Please try again."
+          : "Fullscreen could not be changed.",
+      );
+    }
+  };
 
   const go = (href: string) => {
     const wasOpen = open;
@@ -97,6 +126,28 @@ export default function Navbar() {
 
             <button
               type="button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              aria-pressed={isFullscreen}
+              title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold lg:hidden"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 9V3h6m12 6V3h-6M3 15v6h6m12-6v6h-6" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
               onClick={() => go("#contact")}
               className="hidden items-center gap-2.5 rounded-full bg-gold py-1.5 pl-5 pr-1.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-ink transition-colors duration-500 hover:bg-foam md:inline-flex"
             >
@@ -118,6 +169,14 @@ export default function Navbar() {
             </button>
           </div>
         </div>
+        {fullscreenError && (
+          <p
+            role="alert"
+            className="absolute right-5 top-[calc(100%+0.5rem)] z-[80] max-w-[calc(100vw-2.5rem)] rounded-lg bg-red-950/90 px-3 py-2 text-xs text-red-100"
+          >
+            {fullscreenError}
+          </p>
+        )}
       </header>
 
       <AnimatePresence>
