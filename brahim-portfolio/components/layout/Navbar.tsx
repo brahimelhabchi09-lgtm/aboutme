@@ -28,8 +28,10 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [fullscreenError, setFullscreenError] = useState("");
+  const [isSoundPlaying, setIsSoundPlaying] = useState(false);
+  const [controlError, setControlError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const lenis = useLenis();
 
   useScrollLock(open);
@@ -52,9 +54,9 @@ export default function Navbar() {
   }, []);
 
   const toggleFullscreen = async () => {
-    setFullscreenError("");
+    setControlError("");
     if (!document.fullscreenEnabled) {
-      setFullscreenError("Fullscreen is not available in this browser.");
+      setControlError("Fullscreen is not available in this browser.");
       return;
     }
 
@@ -62,11 +64,28 @@ export default function Navbar() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch (error) {
-      setFullscreenError(
+      setControlError(
         error instanceof DOMException && error.name === "NotAllowedError"
           ? "Your browser blocked fullscreen. Please try again."
           : "Fullscreen could not be changed.",
       );
+    }
+  };
+
+  const toggleSound = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setControlError("");
+
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch {
+      setControlError("Intro music could not be played. Please try again.");
     }
   };
 
@@ -78,6 +97,17 @@ export default function Navbar() {
 
   return (
     <>
+      <audio
+        ref={audioRef}
+        src="/sound/brahim.mp3"
+        preload="none"
+        loop
+        aria-hidden="true"
+        onPlay={() => setIsSoundPlaying(true)}
+        onPause={() => setIsSoundPlaying(false)}
+        onError={() => setControlError("Intro music could not be loaded.")}
+      />
+
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-[70] transition-[background-color,border-color,backdrop-filter] duration-500",
@@ -113,7 +143,7 @@ export default function Navbar() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <a
               href={captain.github}
               target="_blank"
@@ -126,11 +156,38 @@ export default function Navbar() {
 
             <button
               type="button"
+              onClick={toggleSound}
+              aria-label={isSoundPlaying ? "Pause intro music" : "Play intro music"}
+              aria-pressed={isSoundPlaying}
+              title={isSoundPlaying ? "Pause intro music" : "Play intro music"}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold lg:hidden"
+            >
+              <svg
+                aria-hidden="true"
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 10v4h3l5 4V6l-5 4H4Z" />
+                {isSoundPlaying ? (
+                  <path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a9 9 0 0 1 0 11" />
+                ) : (
+                  <path d="m17 9 5 6m0-6-5 6" />
+                )}
+              </svg>
+            </button>
+
+            <button
+              type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
               aria-pressed={isFullscreen}
               title={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-foam/20 text-foam transition-colors hover:border-gold hover:text-gold lg:hidden"
             >
               <svg
                 aria-hidden="true"
@@ -169,12 +226,12 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-        {fullscreenError && (
+        {controlError && (
           <p
             role="alert"
             className="absolute right-5 top-[calc(100%+0.5rem)] z-[80] max-w-[calc(100vw-2.5rem)] rounded-lg bg-red-950/90 px-3 py-2 text-xs text-red-100"
           >
-            {fullscreenError}
+            {controlError}
           </p>
         )}
       </header>
