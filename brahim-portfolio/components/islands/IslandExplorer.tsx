@@ -53,7 +53,6 @@ function IslandGrid({ mobile, selected, onSelect }: Omit<ExplorerProps, "map">) 
                 src={project.art}
                 alt={`Anime illustration of ${project.island}`}
                 fill
-                loading="eager"
                 sizes="(min-width: 1024px) 25vw, 50vw"
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
@@ -110,7 +109,6 @@ export default function IslandExplorer({ map, mobile, selected, onSelect }: Expl
           src="/islands/grand-line-sea.webp"
           alt=""
           fill
-          priority
           sizes="100vw"
           draggable={false}
           className="isles-sea-drift object-cover object-[center_62%]"
@@ -191,7 +189,6 @@ export default function IslandExplorer({ map, mobile, selected, onSelect }: Expl
                       src={project.art}
                       alt={`Anime illustration of ${project.island}`}
                       fill
-                      loading="eager"
                       sizes="24vw"
                       className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.08]"
                     />

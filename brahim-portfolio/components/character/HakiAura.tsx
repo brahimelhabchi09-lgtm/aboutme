@@ -44,9 +44,11 @@ export default function HakiAura({
 }: HakiAuraProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeRef = useRef(active);
+  const startAnimationRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     activeRef.current = active;
+    if (active) startAnimationRef.current?.();
   }, [active]);
 
   useEffect(() => {
@@ -175,7 +177,7 @@ export default function HakiAura({
     };
 
     const draw = (now: number) => {
-      raf = requestAnimationFrame(draw);
+      raf = 0;
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
@@ -325,11 +327,18 @@ export default function HakiAura({
         strokeBolt(bolt.pts, (1 - bolt.age / bolt.max) * intensity);
         ctx.restore();
       }
+
+      raf = requestAnimationFrame(draw);
     };
 
-    raf = requestAnimationFrame(draw);
+    const startAnimation = () => {
+      if (!raf) raf = requestAnimationFrame(draw);
+    };
+    startAnimationRef.current = startAnimation;
+    if (activeRef.current) startAnimation();
 
     return () => {
+      startAnimationRef.current = null;
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();
       window.removeEventListener("pointermove", onMove);
