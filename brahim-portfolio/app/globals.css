@@ -1,0 +1,1061 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --abyss: #040d18;
+  --ocean: #071a2b;
+  --deep: #0b2a41;
+  --parchment: #f0e0bb;
+  --ink: #2a1a0d;
+  --gold: #f2b632;
+  --crimson: #d7263d;
+  --haki: #e11d2e;
+  --foam: #e8f6f7;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ocean);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--ocean);
+  color: var(--foam);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* Dialog containers are focused by script when they open (tabIndex -1). They are
+   not controls, so they never draw a focus ring around the whole screen. */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.voyage-lock,
+.voyage-lock body {
+  overflow: hidden !important;
+}
+
+/* The intro curtain is server-rendered. The head script adds .intro-skip before
+   first paint when the visitor already saw it or prefers reduced motion. */
+.intro-skip .intro-curtain {
+  display: none;
+}
+
+/* The opening timeline adds .intro-live when it starts. Before that, the
+   animated copy stays hidden so the server HTML never flashes in the fallback
+   font, and a web font swap inside it cannot count as a layout shift. */
+.intro-curtain:not(.intro-live) .intro-eyebrow,
+.intro-curtain:not(.intro-live) .intro-title-line,
+.intro-curtain:not(.intro-live) .intro-tagline,
+.intro-curtain:not(.intro-live) .intro-sub,
+.intro-curtain:not(.intro-live) .intro-cta,
+.intro-curtain:not(.intro-live) .intro-corner {
+  visibility: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ocean);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2f5a72;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold);
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 1560px;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .shell {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .shell {
+      padding-left: 3.5rem;
+      padding-right: 3.5rem;
+    }
+  }
+
+  .eyebrow {
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  .title-xl {
+    font-family: var(--font-display), Impact, sans-serif;
+    text-transform: uppercase;
+    line-height: 0.84;
+    letter-spacing: 0.005em;
+  }
+
+  .link-underline {
+    position: relative;
+  }
+
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+/* Film grain overlay */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: overlay;
+}
+
+/* Weathered parchment from layered gradients and an SVG noise filter */
+.parchment {
+  background-color: #ecd9ad;
+  background-image:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 247, 224, 0.8) 0%, rgba(255, 247, 224, 0) 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(120, 76, 30, 0.38) 0%, rgba(120, 76, 30, 0) 62%),
+    radial-gradient(85% 85% at 0% 85%, rgba(110, 68, 24, 0.32) 0%, rgba(110, 68, 24, 0) 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.34 0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-blend-mode: normal, normal, normal, multiply;
+  box-shadow:
+    inset 0 0 70px rgba(82, 48, 12, 0.42),
+    inset 0 0 12px rgba(82, 48, 12, 0.55),
+    0 34px 80px rgba(0, 0, 0, 0.55);
+}
+
+/* Halftone manga dots */
+.halftone {
+  background-image: radial-gradient(rgba(42, 26, 13, 0.5) 1px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+
+.ink-stroke {
+  -webkit-text-stroke: 1px rgba(42, 26, 13, 0.25);
+  color: transparent;
+}
+
+.manga-frame {
+  border: 3px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(42, 26, 13, 0.9);
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.writing-vertical {
+  writing-mode: vertical-rl;
+}
+
+/* Haki impact */
+@keyframes haki-shake {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.05);
+  }
+  8% {
+    transform: translate3d(-16px, 9px, 0) rotate(-1.4deg) scale(1.04);
+  }
+  16% {
+    transform: translate3d(14px, -11px, 0) rotate(1.2deg) scale(1.03);
+  }
+  26% {
+    transform: translate3d(-11px, -7px, 0) rotate(-0.9deg) scale(1.02);
+  }
+  38% {
+    transform: translate3d(9px, 8px, 0) rotate(0.7deg) scale(1.015);
+  }
+  52% {
+    transform: translate3d(-6px, 3px, 0) rotate(-0.4deg);
+  }
+  68% {
+    transform: translate3d(4px, -2px, 0) rotate(0.25deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
+.haki-shake {
+  animation: haki-shake 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes haki-flash {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.haki-flash {
+  animation: haki-flash 0.65s ease-out both;
+}
+
+@keyframes haki-ring {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.haki-ring {
+  animation: haki-ring 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+/* Power activation modal energy */
+@keyframes power-open {
+  0% {
+    transform: scale(0.4) rotate(-8deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.power-open {
+  animation: power-open 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes power-sweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.power-sweep {
+  animation: power-sweep 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+/* Devil Fruit card states and glyph pulse */
+@keyframes glyph-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.power-glyph {
+  animation: glyph-pulse 3.2s ease-in-out infinite;
+}
+
+.power-card {
+  --tone: #f2b632;
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.45s ease,
+    box-shadow 0.45s ease,
+    background-color 0.45s ease;
+}
+
+.power-card:hover,
+.power-card:focus-visible {
+  border-color: var(--tone);
+  background-color: #0a1d2f;
+  box-shadow: 0 26px 70px -26px var(--tone);
+  transform: translateY(-6px);
+}
+
+.power-card:hover .power-tone,
+.power-card:focus-visible .power-tone {
+  color: var(--tone);
+}
+
+/* Dark form fields used in the contact section */
+.field-dark {
+  width: 100%;
+  border: 1px solid rgba(232, 246, 247, 0.16);
+  border-radius: 0.85rem;
+  background: rgba(4, 16, 29, 0.6);
+  padding: 0.8rem 1rem;
+  font-size: 0.9rem;
+  color: var(--foam);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.field-dark::placeholder {
+  color: rgba(232, 246, 247, 0.35);
+}
+
+.field-dark:focus {
+  outline: none;
+  border-color: var(--gold);
+  background: rgba(4, 16, 29, 0.85);
+  box-shadow: 0 0 0 3px rgba(242, 182, 50, 0.18);
+}
+
+/* Paper noise layer for the parchment journey section */
+.paper-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.34 0 0 0 0 0.22 0 0 0 0 0.1 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section blend zones: soft bands that join two neighbouring sections  */
+/* ------------------------------------------------------------------ */
+
+/* A bottom band fades into the seam colour; the next section's top band      */
+/* starts on the same colour, so the boundary line disappears.               */
+.blend-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--blend-h, 10rem);
+  overflow: hidden;
+  pointer-events: none;
+  /* --blend-shift (-1..1) and --blend-alpha (0..1) are set by ScrollTrigger. */
+}
+
+.blend-band-top {
+  top: 0;
+}
+
+.blend-band-bottom {
+  bottom: 0;
+}
+
+.blend-orb {
+  position: absolute;
+  left: 50%;
+  top: var(--orb-at, 50%);
+  width: var(--orb-w, min(1000px, 110%));
+  height: 180%;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--orb-rgb, 242 182 50) / 0.2) 0%,
+    rgb(var(--orb-rgb, 242 182 50) / 0.09) 38%,
+    rgb(var(--orb-rgb, 242 182 50) / 0) 72%
+  );
+  opacity: var(--blend-alpha, 0.75);
+  transform: translate(-50%, calc(-50% + var(--blend-shift, 0) * 26px));
+}
+
+.blend-mote {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 999px;
+  background: rgb(var(--mote-rgb, 242 182 50));
+  box-shadow: 0 0 10px rgb(var(--mote-rgb, 242 182 50) / 0.55);
+  opacity: 0;
+  animation: blend-mote-rise var(--d, 12s) linear infinite;
+  animation-delay: var(--dl, 0s);
+}
+
+@keyframes blend-mote-rise {
+  0% {
+    transform: translate3d(0, 16px, 0) scale(0.6);
+    opacity: 0;
+  }
+  16% {
+    opacity: var(--mo, 0.55);
+  }
+  72% {
+    opacity: var(--mo, 0.55);
+  }
+  100% {
+    transform: translate3d(var(--dx, 16px), -58px, 0) scale(1.05);
+    opacity: 0;
+  }
+}
+
+/* Gold horizon strip between the hero and the captain's story: golden sun in  */
+/* the middle, fading into the hero night above and the ocean blue below.      */
+.ticker-band {
+  background: linear-gradient(
+    180deg,
+    #040d18 0%,
+    #14131f 9%,
+    #3d1e2c 19%,
+    #8c5026 29%,
+    #d99a2b 40%,
+    #f2b632 50%,
+    #d99a2b 60%,
+    #8c5026 71%,
+    #3a1d2b 81%,
+    #121420 91%,
+    #071a2b 100%
+  );
+}
+
+/* Seam colour #071a2b: the captain's section opens from the horizon band. */
+.blend-ocean-top {
+  background: linear-gradient(
+    180deg,
+    #071a2b 0%,
+    rgba(7, 26, 43, 0.9) 16%,
+    rgba(7, 26, 43, 0.68) 36%,
+    rgba(7, 26, 43, 0.42) 58%,
+    rgba(7, 26, 43, 0.18) 80%,
+    rgba(7, 26, 43, 0) 100%
+  );
+}
+
+/* Deep sea dusk #051120: ocean blue (About) sinking into the abyss (Powers). */
+.blend-deep-bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 17, 32, 0) 0%,
+    rgba(5, 17, 32, 0.08) 14%,
+    rgba(5, 17, 32, 0.22) 30%,
+    rgba(5, 17, 32, 0.44) 48%,
+    rgba(5, 17, 32, 0.66) 64%,
+    rgba(5, 17, 32, 0.85) 79%,
+    rgba(5, 17, 32, 0.96) 91%,
+    #051120 100%
+  );
+}
+
+.blend-deep-top {
+  background: linear-gradient(
+    180deg,
+    #051120 0%,
+    rgba(5, 17, 32, 0.96) 9%,
+    rgba(5, 17, 32, 0.85) 21%,
+    rgba(5, 17, 32, 0.66) 36%,
+    rgba(5, 17, 32, 0.44) 52%,
+    rgba(5, 17, 32, 0.22) 70%,
+    rgba(5, 17, 32, 0.08) 86%,
+    rgba(5, 17, 32, 0) 100%
+  );
+}
+
+/* Night sea #04101d: Powers into the island chart, and the Haki night into the dawn. */
+.blend-abyss-bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 16, 29, 0) 0%,
+    rgba(4, 16, 29, 0.1) 14%,
+    rgba(4, 16, 29, 0.26) 30%,
+    rgba(4, 16, 29, 0.48) 48%,
+    rgba(4, 16, 29, 0.7) 64%,
+    rgba(4, 16, 29, 0.87) 79%,
+    rgba(4, 16, 29, 0.97) 91%,
+    #04101d 100%
+  );
+}
+
+.blend-abyss-top {
+  background: linear-gradient(
+    180deg,
+    #04101d 0%,
+    rgba(4, 16, 29, 0.96) 10%,
+    rgba(4, 16, 29, 0.84) 23%,
+    rgba(4, 16, 29, 0.64) 38%,
+    rgba(4, 16, 29, 0.42) 54%,
+    rgba(4, 16, 29, 0.2) 72%,
+    rgba(4, 16, 29, 0.07) 87%,
+    rgba(4, 16, 29, 0) 100%
+  );
+}
+
+/* Sunset sea into parchment #f0e0bb: the island chart rises through dusk rose, */
+/* coral and gold sunlight into warm paper. */
+.blend-sunset-bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(240, 224, 187, 0) 0%,
+    rgba(96, 62, 92, 0.14) 9%,
+    rgba(158, 86, 92, 0.3) 21%,
+    rgba(214, 126, 92, 0.5) 36%,
+    rgba(238, 168, 102, 0.7) 52%,
+    rgba(244, 194, 130, 0.85) 68%,
+    rgba(245, 210, 154, 0.94) 81%,
+    rgba(243, 221, 178, 0.985) 92%,
+    #f0e0bb 100%
+  );
+}
+
+/* Parchment #f0e0bb: the voyage opens on clean paper. */
+.blend-parchment-top {
+  background: linear-gradient(
+    180deg,
+    #f0e0bb 0%,
+    rgba(240, 224, 187, 0.88) 18%,
+    rgba(240, 224, 187, 0.62) 40%,
+    rgba(240, 224, 187, 0.34) 64%,
+    rgba(240, 224, 187, 0.12) 84%,
+    rgba(240, 224, 187, 0) 100%
+  );
+}
+
+/* Dusk parchment #e2bf95: the last paper of the voyage warms before night falls. */
+.blend-dusk-bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(226, 191, 149, 0) 0%,
+    rgba(226, 191, 149, 0.3) 38%,
+    rgba(226, 191, 149, 0.72) 74%,
+    #e2bf95 100%
+  );
+}
+
+/* Parchment into Haki night: peach, rose, plum, then the red-black of Haki. */
+.blend-dusk-top {
+  background: linear-gradient(
+    180deg,
+    #e2bf95 0%,
+    #d9a787 8%,
+    #c7857c 17%,
+    #a56470 27%,
+    #7a4060 38%,
+    #53284c 50%,
+    #30153a 63%,
+    #1a0c1f 76%,
+    #0c0509 88%,
+    rgba(6, 2, 5, 0) 100%
+  );
+}
+
+/* Crimson and violet night fading into the dawn sea #04101d below the Haki section. */
+.blend-night-bottom {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 16, 29, 0) 0%,
+    rgba(88, 26, 52, 0.14) 14%,
+    rgba(100, 30, 60, 0.3) 30%,
+    rgba(72, 26, 60, 0.48) 47%,
+    rgba(40, 22, 54, 0.68) 65%,
+    rgba(14, 18, 38, 0.87) 82%,
+    #04101d 100%
+  );
+}
+
+/* Wanted poster bounty flicker */
+@keyframes stamp-in {
+  0% {
+    transform: scale(2.2) rotate(-18deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.95) rotate(-9deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-9deg);
+    opacity: 1;
+  }
+}
+
+.stamp-in {
+  animation: stamp-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Project detail sheet scroll area */
+.sheet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 182, 50, 0.5) transparent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Anime character stage: camera, wind, breathing and Haki activation */
+/* ------------------------------------------------------------------ */
+
+@keyframes camera-push {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(-0.5%, -0.4%, 0);
+  }
+}
+
+.camera-push {
+  animation: camera-push 6.8s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes camera-drift {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.07) translate3d(-1.2%, -0.9%, 0);
+  }
+}
+
+.camera-drift {
+  animation: camera-drift 18s ease-in-out infinite alternate;
+}
+
+@keyframes ken-burns {
+  0% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.13) translate3d(-1.6%, -0.9%, 0);
+  }
+}
+
+.ken-burns {
+  animation: ken-burns 26s ease-in-out infinite alternate;
+}
+
+.stage-bg-media {
+  filter: saturate(1.06) contrast(1.03);
+  transition: filter 0.8s ease;
+}
+
+.haki-on .stage-bg-media {
+  filter: saturate(1.2) contrast(1.12) brightness(0.7) hue-rotate(-20deg);
+}
+
+@keyframes char-breathe {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  50% {
+    transform: translate3d(0, -0.45%, 0) scale(0.996, 1.012);
+  }
+}
+
+.char-breathe {
+  transform-origin: 50% 100%;
+  animation: char-breathe 5.2s ease-in-out infinite;
+}
+
+@keyframes char-sway {
+  0%,
+  100% {
+    transform: rotate(-0.5deg) translateX(-0.2%);
+  }
+  50% {
+    transform: rotate(0.7deg) translateX(0.25%);
+  }
+}
+
+.char-sway {
+  transform-origin: 50% 88%;
+  animation: char-sway 8.6s ease-in-out infinite;
+}
+
+@keyframes char-wind {
+  0%,
+  100% {
+    transform: translate3d(-0.5%, 0, 0) skewX(0.4deg);
+  }
+  30% {
+    transform: translate3d(0.6%, -0.2%, 0) skewX(-0.6deg);
+  }
+  55% {
+    transform: translate3d(-0.2%, 0.1%, 0) skewX(0.2deg);
+  }
+  75% {
+    transform: translate3d(0.4%, 0, 0) skewX(-0.3deg);
+  }
+}
+
+.char-wind {
+  transform-origin: 50% 100%;
+  animation: char-wind 6.8s ease-in-out infinite;
+}
+
+.char-glow {
+  height: 100%;
+  filter: drop-shadow(0 0 24px rgba(255, 190, 110, 0.16)) drop-shadow(0 16px 30px rgba(0, 0, 0, 0.55));
+  transition: filter 0.7s ease;
+}
+
+.haki-on .char-glow {
+  filter: drop-shadow(0 0 30px rgba(170, 100, 255, 0.7)) drop-shadow(0 0 80px rgba(225, 29, 46, 0.35))
+    drop-shadow(0 16px 30px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes rays-turn {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(3deg) scale(1.04);
+  }
+}
+
+.light-rays {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 205deg at 56% 44%,
+    transparent 0deg,
+    rgba(255, 214, 150, 0.16) 8deg,
+    transparent 19deg,
+    transparent 42deg,
+    rgba(255, 214, 150, 0.1) 50deg,
+    transparent 60deg,
+    transparent 104deg,
+    rgba(255, 214, 150, 0.12) 112deg,
+    transparent 124deg
+  );
+  mix-blend-mode: screen;
+  transform-origin: 56% 44%;
+  animation: rays-turn 44s ease-in-out infinite;
+  opacity: 0.8;
+  transition: opacity 0.8s ease;
+}
+
+.haki-on .light-rays {
+  opacity: 0.22;
+}
+
+.mote {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  animation: mote-rise var(--md, 9s) linear infinite;
+  animation-delay: var(--mdl, 0s);
+}
+
+@keyframes mote-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.6);
+    opacity: 0;
+  }
+  14% {
+    opacity: var(--mo, 0.7);
+  }
+  100% {
+    transform: translate3d(var(--mx, 30px), -46vh, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.haki-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  background: radial-gradient(
+    circle at var(--hx, 70%) var(--hy, 45%),
+    rgba(58, 22, 120, 0) 16%,
+    rgba(34, 10, 78, 0.5) 50%,
+    rgba(5, 2, 14, 0.9) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+.haki-on .haki-veil {
+  opacity: 1;
+}
+
+@keyframes aura-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(1.02);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+}
+
+.haki-aura-glow {
+  position: absolute;
+  left: var(--hx, 70%);
+  top: var(--hy, 45%);
+  width: 96vmin;
+  height: 96vmin;
+  pointer-events: none;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.8);
+  transition:
+    opacity 0.8s ease,
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    circle,
+    rgba(186, 128, 255, 0.6) 0%,
+    rgba(120, 52, 230, 0.34) 36%,
+    rgba(40, 10, 90, 0) 70%
+  );
+  filter: blur(8px);
+  mix-blend-mode: screen;
+}
+
+.haki-on .haki-aura-glow {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.04);
+  animation: aura-pulse 2.6s ease-in-out infinite;
+}
+
+@keyframes haki-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.55) rotate(0deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.9) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+.haki-ripple-ring {
+  position: absolute;
+  left: var(--hx, 70%);
+  top: var(--hy, 45%);
+  width: 46vmin;
+  height: 46vmin;
+  pointer-events: none;
+  border-radius: 999px;
+  border: 2px dashed rgba(176, 112, 255, 0.55);
+  box-shadow: 0 0 26px rgba(150, 80, 255, 0.4), inset 0 0 22px rgba(150, 80, 255, 0.3);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.haki-on .haki-ripple-ring {
+  animation: haki-ripple 2.8s ease-out infinite;
+}
+
+@keyframes haki-shock {
+  0% {
+    transform: translate(-50%, -50%) scale(0.22);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3.4);
+    opacity: 0;
+  }
+}
+
+.haki-shock-ring {
+  position: absolute;
+  left: var(--hx, 70%);
+  top: var(--hy, 45%);
+  width: 44vmin;
+  height: 44vmin;
+  pointer-events: none;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+.haki-shock-ring.is-purple {
+  border: 3px solid rgba(196, 140, 255, 0.9);
+  box-shadow: 0 0 40px rgba(150, 80, 255, 0.8), inset 0 0 30px rgba(150, 80, 255, 0.5);
+  animation: haki-shock 1.25s cubic-bezier(0.16, 0.7, 0.25, 1) both;
+}
+
+.haki-shock-ring.is-red {
+  border: 2px solid rgba(255, 64, 86, 0.9);
+  box-shadow: 0 0 30px rgba(255, 40, 70, 0.7);
+  animation: haki-shock 1.05s cubic-bezier(0.16, 0.7, 0.25, 1) 0.08s both;
+}
+
+/* Islands: painted Grand Line sea chart. Pointer parallax moves the sea, the
+   dotted route and the island medallions at three different depths. */
+.isles-stage {
+  --px: 0;
+  --py: 0;
+}
+
+.isles-sea {
+  transform: translate3d(calc(var(--px) * -16px), calc(var(--py) * -10px), 0);
+  transition: transform 0.9s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.isles-sea-drift {
+  animation: isles-sea-drift 42s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.isles-route-layer {
+  transform: translate3d(calc(var(--px) * 4px), calc(var(--py) * 3px), 0);
+  transition: transform 0.9s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.isles-route {
+  animation: isles-route 2.2s linear infinite;
+}
+
+.isles-cards {
+  transform: translate3d(calc(var(--px) * 12px), calc(var(--py) * 8px), 0);
+  transition:
+    transform 0.9s cubic-bezier(0.2, 0, 0.2, 1),
+    opacity 0.5s ease,
+    filter 0.5s ease;
+}
+
+.isle-bob {
+  animation: isle-bob var(--bob, 8.5s) ease-in-out infinite;
+  animation-delay: var(--bob-delay, 0s);
+}
+
+@keyframes isles-sea-drift {
+  from {
+    transform: scale(1.08) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-1.6%, -1.2%, 0);
+  }
+}
+
+@keyframes isles-route {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+@keyframes isle-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(calc(var(--tilt, 0deg) * -0.35));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .grain-overlay {
+    display: none;
+  }
+}

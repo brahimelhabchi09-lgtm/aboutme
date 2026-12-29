@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#071a2b"/>
+  <circle cx="32" cy="33" r="19" fill="#0b2a41"/>
+  <!-- skull -->
+  <circle cx="32" cy="40" r="11" fill="#f3e6c8" stroke="#2a1a0d" stroke-width="2.5"/>
+  <rect x="26" y="47" width="12" height="7" rx="2" fill="#f3e6c8" stroke="#2a1a0d" stroke-width="2.5"/>
+  <circle cx="28" cy="40" r="2.6" fill="#2a1a0d"/>
+  <circle cx="36" cy="40" r="2.6" fill="#2a1a0d"/>
+  <path d="M32 43.5l-2 3h4z" fill="#2a1a0d"/>
+  <path d="M29 50v4M32 50v4M35 50v4" stroke="#2a1a0d" stroke-width="1.8"/>
+  <!-- straw hat -->
+  <path d="M20 27c0-10 24-10 24 0z" fill="#f2b632" stroke="#2a1a0d" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="20.5" y="22" width="23" height="4.6" fill="#d7263d"/>
+  <ellipse cx="32" cy="27" rx="25" ry="6.4" fill="#f2b632" stroke="#2a1a0d" stroke-width="2.5"/>
+</svg>
