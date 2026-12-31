@@ -22,14 +22,14 @@ const pirate = Pirata_One({
 
 const marine = Cinzel({
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "variable",
   variable: "--font-marine",
   display: "swap",
 });
 
 const sans = Space_Grotesk({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: "variable",
   variable: "--font-sans",
   display: "swap",
 });
@@ -94,28 +94,54 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const personJsonLd = {
+const profileJsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: captain.name,
-  url: captain.site,
-  jobTitle: captain.role,
-  description: siteDescription,
-  email: `mailto:${captain.email}`,
-  address: { "@type": "PostalAddress", addressCountry: "MA", addressLocality: captain.location },
-  alumniOf: { "@type": "EducationalOrganization", name: captain.education },
-  sameAs: [captain.github],
-  knowsAbout: [
-    "Full Stack Development",
-    "React",
-    "Vue.js",
-    "Laravel",
-    "Python",
-    "Machine Learning",
-    "Deep Learning",
-    "TensorFlow",
-    "PyTorch",
-    "Docker",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${captain.site}/#person`,
+      name: captain.name,
+      url: captain.site,
+      image: `${captain.site}/anime/og-cover.jpg`,
+      jobTitle: captain.role,
+      description: siteDescription,
+      email: `mailto:${captain.email}`,
+      address: { "@type": "PostalAddress", addressCountry: "MA" },
+      alumniOf: { "@type": "EducationalOrganization", name: captain.education },
+      sameAs: [captain.github],
+      knowsAbout: [
+        "Full Stack Development",
+        "React",
+        "Vue.js",
+        "Laravel",
+        "Python",
+        "Machine Learning",
+        "Deep Learning",
+        "TensorFlow",
+        "PyTorch",
+        "Docker",
+      ],
+      mainEntityOfPage: { "@id": `${captain.site}/#webpage` },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${captain.site}/#website`,
+      url: captain.site,
+      name: "Brahim El Habchi — Grand Line Portfolio",
+      inLanguage: "en",
+      publisher: { "@id": `${captain.site}/#person` },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${captain.site}/#webpage`,
+      url: captain.site,
+      name: `${captain.name} — The Grand Line Portfolio`,
+      description: siteDescription,
+      inLanguage: "en",
+      isPartOf: { "@id": `${captain.site}/#website` },
+      mainEntity: { "@id": `${captain.site}/#person` },
+      primaryImageOfPage: `${captain.site}/anime/og-cover.jpg`,
+    },
   ],
 };
 
@@ -141,7 +167,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </noscript>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(profileJsonLd) }}
         />
       </head>
       <body className="bg-ocean font-sans text-foam">
